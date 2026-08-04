@@ -1,7 +1,7 @@
 import './Login.css'
 
 import { useState} from 'react'
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 
 export const Login = () => {
@@ -37,7 +37,7 @@ export const Login = () => {
                 <input id='password' type='password' placeholder='Password' value={password}
                 onChange={(event) => setPassword(event.target.value)} required/>
             </div>
-
+                {/* ensure that remember me actually works */}
                 <div className='remember-me'>
                     <input id='remember-me-checkbox' type='checkbox'/>
                     <label htmlFor='remember-me-checkbox'>Remember Me</label> 
