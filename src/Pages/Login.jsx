@@ -1,7 +1,7 @@
 import './Login.css'
 
 import { useState} from 'react'
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 
 export const Login = () => {
@@ -17,6 +17,8 @@ export const Login = () => {
     const goToSignup = () => {
         navigate('/Signup')
     }
+
+   
     // TODO: call Firebase auth sign-in here using username/password
 
 
@@ -29,7 +31,7 @@ export const Login = () => {
                <div className='input-group'>
                  <label htmlFor='username' className='visually-hidden'></label>
                 <input id='username' type='text'  placeholder='Username or Email'
-                value={username} onChange={(event) => setUsername(event.target.value)}required/>
+                value={username} onChange={(event) => setUsername(event.target.value)} required/>
             </div>
 
             <div className='input-group'>
@@ -47,7 +49,7 @@ export const Login = () => {
 
                 <div className='forgot-password'>
                     {/* Need to put a valid link to a page that rewrites password */}
-                    <a href>Forgot Password?</a>
+                    <a href='/ForgotPassword'>Forgot Password?</a>
                 </div>
 
                 <button type='button' className='signup-button' onClick={goToSignup}>Create an Account</button>

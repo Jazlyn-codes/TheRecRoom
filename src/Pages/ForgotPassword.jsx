@@ -1,6 +1,9 @@
 import './ForgotPassword.css'
 
 
-export const forgotPassword = () => {
+export const ForgotPassword = () => {
 
+    return (
+        <div>Forgot Password</div>
+    )
 }
