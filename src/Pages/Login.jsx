@@ -26,17 +26,17 @@ export const Login = () => {
                 <h1>TheRecRoom</h1>
                 <h2>Login</h2>
 
-                <div className='input'>
-                    <label htmlFor='username'>Username or Email</label>
-                    <input id='username' type='text' value={username} 
-                      onChange={(event) => setUsername(event.target.value)} required />
-                </div>
+               <div className='input-group'>
+                 <label htmlFor='username' className='visually-hidden'></label>
+                <input id='username' type='text'  placeholder='Username or Email'
+                value={username} onChange={(event) => setUsername(event.target.value)}required/>
+            </div>
 
-                <div className='input'>
-                    <label htmlFor='password'>Password</label>
-                    <input id='password' type='password' value={password}
-                    onChange={(event) => setPassword(event.target.value)} required />
-                </div>
+            <div className='input-group'>
+                <label htmlFor='password' className='visually-hidden'></label>
+                <input id='password' type='password' placeholder='Password' value={password}
+                onChange={(event) => setPassword(event.target.value)} required/>
+            </div>
 
                 <div className='remember-me'>
                     <input id='remember-me-checkbox' type='checkbox'/>
