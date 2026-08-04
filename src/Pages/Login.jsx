@@ -1,18 +1,24 @@
 import './Login.css'
 
-import {use, useState} from 'react'
+import { useState} from 'react'
+import { useNavigate } from 'react-router-dom';
 
 
 export const Login = () => {
 
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const navigate = useNavigate();
 
     const handleSubmit = (event) => {
         event.preventDefault(); // stops the browser's default full-page-reload form submit
+    }
+
+    const goToSignup = () => {
+        navigate('/Signup')
+    }
     // TODO: call Firebase auth sign-in here using username/password
 
-    }
 
     return (
         <main className='login-page'>
@@ -29,7 +35,7 @@ export const Login = () => {
                 <div className='input'>
                     <label htmlFor='password'>Password</label>
                     <input id='password' type='password' value={password}
-                    oncChange={(event) => setPassword(event.target.value)} required />
+                    onChange={(event) => setPassword(event.target.value)} required />
                 </div>
 
                 <div className='remember-me'>
@@ -40,10 +46,11 @@ export const Login = () => {
                 <button type='submit'>Login</button>
 
                 <div className='forgot-password'>
+                    {/* Need to put a valid link to a page that rewrites password */}
                     <a href>Forgot Password?</a>
                 </div>
 
-                <button type='button'>Create an </button>
+                <button type='button' className='signup-button' onClick={goToSignup}>Create an Account</button>
 
             </form>
         </main>
