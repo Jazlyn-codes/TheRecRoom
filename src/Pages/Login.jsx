@@ -48,7 +48,7 @@ export const Login = () => {
                 <button type='submit'>Login</button>
 
                 <div className='forgot-password'>
-                    {/* Need to put a valid link to a page that rewrites password */}
+                    {/* link to a page that rewrites password */}
                     <a href='/ForgotPassword'>Forgot Password?</a>
                 </div>
 
