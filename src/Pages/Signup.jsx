@@ -41,17 +41,18 @@ export const Signup = () => {
 
         //this restricts password length
         if(password.length < 6) {
-            setError('The password must be at least 8 characters')
+            setError('The password must be at least 6 characters')
             return
         }
 
         //this ensures at least one capitalized letter in password
-        if(!/^[A-Z]/.test(password)) {
+        if(!/[A-Z]/.test(password)) {
             setError('Password must contain at least one uppercase letter')
             return
         }
 
-        if(!/^[0-9]/.test(password)) {
+        //this ensures there is at least one number in the password
+        if(!/[0-9]/.test(password)) {
             setError('Password must contain at least one number')
             return
         }
