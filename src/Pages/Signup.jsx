@@ -3,7 +3,9 @@ import './AuthForm.css'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-
+import { auth, db} from '../firebase'
+import { createUserWithEmailAndPassword } from 'firebase/auth'
+import { doc, setDoc, collection, query, where, getDocs} from 'firebase/firestore'
 
 export const Signup = () => {
 
@@ -13,18 +15,51 @@ export const Signup = () => {
     const [email, setEmail] = useState('')
     const [error, setError] = useState('')
 
-    const navigate = useNavigate();
+    const navigate = useNavigate(); //to help navigate pages
 
-    const handleSubmit = (event) => {
+    //use async just in case it takes too long
+    const handleSubmit = async (event) => {
         event.preventDefault()
 
-        if(password !== confirmPass)
-        {
+        if (password !== confirmPass) {
             setError('Passwords Do Not Match')
             return
-        } 
+        }
+
+        if(username.length < 3 || username.length > 25) {
+            setError('Username must be between 3 and 25 characters')
+            return
+        }
+
+        if(!/^[a-zA-Z0-9_]+$/.test(username)) {
+            setError('Username must only contain letters, numbers, or underscores')
+            return
+        }
 
         setError('')
+
+        /*This is to check if the username is already taken */
+        const usersRef = collection(db, 'users')
+        const q = query(usersRef, where('username', '==', username))
+        const querySnap = await getDocs(q)
+
+        if(!querySnap.empty) {
+            setError('That username is already taken')
+            return
+        }
+        //if the username is not taken then proceed with the creation
+        createUserWithEmailAndPassword(auth, email, password)
+            .then(async(userCredential) => {
+                const user = userCredential.user
+                await setDoc(doc(db, 'users', user.uid), {
+                    username: username,
+                    email: email
+                })
+                navigate('/Home')
+            })
+            .catch((error) => {
+                setError(error.message)
+            })
     }
 
     const goToLogin = () => {
@@ -64,7 +99,6 @@ export const Signup = () => {
                 {error && <p className='error-message'>{error}</p>}
 
                 <button type='submit'>Signup</button>
-
 
                 <button type='button' className='signup-button' onClick={goToLogin}>Already Signed Up? Login</button>
 
