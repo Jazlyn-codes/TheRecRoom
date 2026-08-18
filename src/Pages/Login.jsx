@@ -2,8 +2,10 @@ import './AuthForm.css'
 
 import { useState} from 'react'
 import { useNavigate } from 'react-router-dom';
+
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from '../firebase'
+import { auth, db } from '../firebase'
+import { collection, query, where, getDocs} from 'firebase/firestore'
 
 
 
@@ -12,17 +14,37 @@ export const Login = () => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const navigate = useNavigate();
-    const [email, setEmail] = useState('');
     const [error, setError] = useState('');
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault(); // stops the browser's default full-page-reload form submit
-            signInWithEmailAndPassword(auth, email, password)
+        setError('')
+
+        let loginEmail = username;
+
+        //if the username has an @, meaning it is an email
+        if(!username.includes('@')) {
+            const usersRef = collection(db, 'users')
+            const q = query(usersRef, where('username', '==', username))
+            const querySnap = await getDocs(q)
+
+            //if username does not match anything existing
+            if(querySnap.empty) {
+                setError('No account has been found with that username')
+                return
+            }
+            //Take the first  matching user document from the query results,
+            //pull its actual field data, and grab the email field specifically 
+            //then store that email in the loginEmail variable
+            loginEmail = querySnap.docs[0].data().email
+        }
+
+        //firebase function
+            signInWithEmailAndPassword(auth, loginEmail, password)
         .then((userCredential) => {
-            // Signed in 
-         const user = userCredential.user;
+         const user = userCredential.user;  // Signed in 
+         console.log('Logged in as:', user.email)
             navigate('/Home')
-            // ...
         })
         .catch((error) => {
            setError(error.message)
@@ -30,14 +52,10 @@ export const Login = () => {
 
     }
 
+    //this navigates to the signup page
     const goToSignup = () => {
         navigate('/Signup')
     }
-
-
-    
-   
-    // TODO: call Firebase auth sign-in here using username/password
 
 
     return (
@@ -62,6 +80,8 @@ export const Login = () => {
                     <input id='remember-me-checkbox' type='checkbox'/>
                     <label htmlFor='remember-me-checkbox'>Remember Me</label> 
                 </div>
+
+                {error && <p className='error-message'>{error}</p>}
 
                 <button type='submit'>Login</button>
 

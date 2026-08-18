@@ -21,18 +21,38 @@ export const Signup = () => {
     const handleSubmit = async (event) => {
         event.preventDefault()
 
+        //this confirms the passwords match 
         if (password !== confirmPass) {
             setError('Passwords Do Not Match')
             return
         }
 
+        //this places restrictions on the length
         if(username.length < 3 || username.length > 25) {
             setError('Username must be between 3 and 25 characters')
             return
         }
 
+        //this places restrictions on the characters that can be used
         if(!/^[a-zA-Z0-9_]+$/.test(username)) {
             setError('Username must only contain letters, numbers, or underscores')
+            return
+        }
+
+        //this restricts password length
+        if(password.length < 6) {
+            setError('The password must be at least 8 characters')
+            return
+        }
+
+        //this ensures at least one capitalized letter in password
+        if(!/^[A-Z]/.test(password)) {
+            setError('Password must contain at least one uppercase letter')
+            return
+        }
+
+        if(!/^[0-9]/.test(password)) {
+            setError('Password must contain at least one number')
             return
         }
 
@@ -62,6 +82,7 @@ export const Signup = () => {
             })
     }
 
+    //this navigates to login
     const goToLogin = () => {
         navigate('/Login')
     }
