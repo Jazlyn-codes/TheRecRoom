@@ -67,3 +67,7 @@ Each entry: the decision, why, and what we didn't choose.
 ## 2026-12-16 — Test locally with the Firebase emulators under a demo project
 **Why:** `npm run emulators` + `npm run dev:emulators` gives fake Auth and Firestore with verification links shown in the terminal, so testing never creates real accounts or sends real emails. The "demo-" project ID can't reach real Firebase, even by mistake.
 **Not chosen:** Testing only against the real project with Gmail plus-addresses (still fine for a final check).
+
+## 2026-12-16 — Forgot Password shows the same message whether or not an account exists
+**Why:** A different message for unknown emails would let anyone test a list of emails to see which students use the app (account enumeration). Firebase's email enumeration protection is on for the project too, so the server doesn't reveal it either.
+**Not chosen:** "No account with that email" (friendlier for typos, but leaks who has signed up). Known gap: Signup still says "email already in use"; hiding that would need a different signup flow.

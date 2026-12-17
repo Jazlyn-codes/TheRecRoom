@@ -202,3 +202,8 @@
   opacity: 0.6;
   cursor: default;
 }
+
+/* Links styled as the secondary button (e.g. "Back to Login") */
+a.signup-button {
+  text-decoration: none;
+}

@@ -6,7 +6,7 @@
 import './AuthForm.css'
 
 import { useState} from 'react'
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from '../firebase'
@@ -66,8 +66,9 @@ export const Login = () => {
                 <button type='submit'>Login</button>
 
                 <div className='forgot-password'>
-                    {/* link to a page that rewrites password */}
-                    <a href='/ForgotPassword'>Forgot Password?</a>
+                    {/* Link (not <a href>) changes pages without reloading the
+                        app, and carries over the email so it needn't be retyped. */}
+                    <Link to='/ForgotPassword' state={{ email }}>Forgot Password?</Link>
                 </div>
 
                 <button type='button' className='signup-button' onClick={goToSignup}>Create an Account</button>
