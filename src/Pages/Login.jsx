@@ -8,7 +8,12 @@ import './AuthForm.css'
 import { useState} from 'react'
 import { Link, useNavigate } from 'react-router-dom';
 
-import { signInWithEmailAndPassword } from "firebase/auth";
+import {
+    signInWithEmailAndPassword,
+    setPersistence,
+    browserLocalPersistence,
+    browserSessionPersistence,
+} from "firebase/auth";
 import { auth } from '../firebase'
 import { friendlyError } from '../firebaseErrors'
 import { PasswordInput } from '../components/PasswordInput'
@@ -19,6 +24,9 @@ export const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    // Checked by default: most students sign in on their own phone. On a
+    // shared computer they untick it (see DECISIONS.md).
+    const [remember, setRemember] = useState(true);
     const navigate = useNavigate();
     const [error, setError] = useState('');
 
@@ -27,6 +35,11 @@ export const Login = () => {
         setError('')
 
         try {
+            // Must be set BEFORE signing in: it decides where Firebase stores
+            // this sign-in. Local survives closing the browser or app; session
+            // ends when this tab closes, so on a shared computer the next
+            // person isn't left signed in as you.
+            await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence)
             await signInWithEmailAndPassword(auth, email, password)
             navigate('/')
         } catch (err) {
@@ -55,11 +68,12 @@ export const Login = () => {
                 autoComplete='current-password' value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 shown={showPassword} onToggleShown={() => setShowPassword(!showPassword)} />
-                {/* ensure that remember me actually works */}
                 <div className='remember-me'>
-                    <input id='remember-me-checkbox' type='checkbox'/>
+                    <input id='remember-me-checkbox' type='checkbox' checked={remember}
+                        onChange={(event) => setRemember(event.target.checked)} aria-describedby='remember-me-hint'/>
                     <label htmlFor='remember-me-checkbox'>Remember Me</label>
                 </div>
+                <p id='remember-me-hint' className='remember-me-hint'>Untick on a shared or public computer.</p>
 
                 {error && <p className='error-message'>{error}</p>}
 

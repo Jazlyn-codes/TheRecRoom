@@ -84,7 +84,13 @@
   gap: 8px;
   color: #797979;
   font-size: 13px;
-  margin: 12px 0 20px;
+  margin: 12px 0 4px;
+}
+
+.remember-me-hint {
+  color: #8e8e8e;
+  font-size: 12px;
+  margin: 0 0 16px 21px; /* lines up with the label, past the checkbox */
 }
 
 .forgot-password {

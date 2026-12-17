@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Error messages are clearer and no longer show technical details.
 
 ### Fixed
+- "Remember me" now works. Untick it on a shared computer and you're signed out when you close the tab.
 - If signup fails partway through, you're no longer left with a half-created account that blocks your email.
 - The signup button can't be pressed twice while your account is being created.
 

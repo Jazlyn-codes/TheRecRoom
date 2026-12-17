@@ -71,3 +71,7 @@ Each entry: the decision, why, and what we didn't choose.
 ## 2026-12-16 — Forgot Password shows the same message whether or not an account exists
 **Why:** A different message for unknown emails would let anyone test a list of emails to see which students use the app (account enumeration). Firebase's email enumeration protection is on for the project too, so the server doesn't reveal it either.
 **Not chosen:** "No account with that email" (friendlier for typos, but leaks who has signed up). Known gap: Signup still says "email already in use"; hiding that would need a different signup flow.
+
+## 2026-12-16 — "Remember me" starts checked; unticked means session-only sign-in
+**Why:** Most students sign in on their own phone, where logging in every time is annoying. Unticked uses Firebase session persistence, so on a shared computer closing the tab signs you out; a hint under the box reminds people. Signup always remembers (people sign up on their own device).
+**Not chosen:** Unchecked by default (safer in labs, but phone users would keep getting logged out); remembering the last choice per device (extra complexity for little gain).
