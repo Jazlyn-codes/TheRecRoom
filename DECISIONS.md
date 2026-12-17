@@ -26,3 +26,19 @@ Each entry: the decision, why, and what we didn't choose.
 ## 2026-12-15 — Firestore rules live in firestore.rules, deny by default, with tests
 **Why:** Rules are the only real protection (the browser can be bypassed). Keeping them in the repo means they're reviewed, versioned, and tested.
 **Not chosen:** Editing rules only in the Firebase console.
+
+## 2026-12-15 — Anyone can look up a single usernames/{name} document
+**Why:** Signup checks whether a name is taken before the account exists, while the person is signed out. The document holds only a random uid. Listing all usernames stays blocked.
+**Not chosen:** Signed-in only, which would mean creating the account first and deleting it if the name is taken.
+
+## 2026-12-15 — Profile and username are written together in one batch, enforced by the rules
+**Why:** A batch is all-or-nothing, and the rules (via getAfter) refuse either document without the other, so there's never a profile without a username or the reverse. If the batch fails, the new auth account is deleted.
+**Not chosen:** Two separate writes (can leave half-made accounts); a Cloud Function (needs a paid plan and more setup).
+
+## 2026-12-15 — Users docs store { username, createdAt } only; no email
+**Why:** Firebase Auth already stores the email privately; copying it into Firestore just creates another place it could leak.
+**Not chosen:** Keeping email in users/{uid} as the earlier version did.
+
+## 2026-12-16 — Log real Firebase errors to the console in development only
+**Why:** Friendly messages hid the real cause of a signup failure (rules not published). Logging under `import.meta.env.DEV` shows the cause while building, and Vite leaves it out of the published app.
+**Not chosen:** No logging (slower debugging); logging in production too (shows internal details to anyone).

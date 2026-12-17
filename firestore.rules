@@ -1,0 +1,84 @@
+// Firestore security rules for TheRecRoom.
+//
+// These rules run on Google's servers, not in the browser. Anyone can open the
+// browser dev tools and call Firestore directly, skipping all of our React
+// checks, so these rules are the only thing that actually protects the data.
+//
+// Deny by default: any path that has no `match` block below is denied, and
+// within a match block anything not explicitly allowed is denied. We only open
+// up exactly what the app needs.
+//
+// Test these with: npm run test:rules
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Same rule as the signup form: 3–25 letters, numbers or underscores.
+    // Repeated here because the form's check can be bypassed; this one can't.
+    function isValidUsername(name) {
+      return name is string && name.matches('^[A-Za-z0-9_]{3,25}$');
+    }
+
+    // ── users/{uid}: each person's private profile ─────────────────────────
+    match /users/{uid} {
+      // Protects privacy: you can read only your own profile, one document at
+      // a time. `list` (running queries over the collection) is never allowed,
+      // so nobody can download everyone's profile.
+      allow get: if isSignedIn() && request.auth.uid == uid;
+
+      // Protects against fake or tampered profiles. You can create only your
+      // own profile, once ("create" never applies to a document that already
+      // exists), and only with the exact fields we expect.
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['username', 'createdAt'])
+        && request.resource.data.keys().hasAll(['username', 'createdAt'])
+        && isValidUsername(request.resource.data.username)
+        // createdAt must be the server's clock, so it can't be backdated.
+        && request.resource.data.createdAt == request.time
+        // Protects username uniqueness: the profile is only allowed if the
+        // same write also reserves usernames/{lowercase name} for this user.
+        // getAfter() looks at the database as it WOULD be after the whole
+        // batch, so the two documents must be written together.
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username.lower())).data.uid == request.auth.uid;
+
+      // No update or delete rules yet, so both are denied. We'll add them
+      // when there's a feature that needs them (e.g. editing a profile).
+    }
+
+    // ── usernames/{name}: one document per taken username ─────────────────
+    // The document ID is the lowercase username, and it holds only { uid }.
+    // Firestore document IDs are unique, so "is this name taken?" becomes
+    // "does this document exist?"
+    match /usernames/{name} {
+      // Lets the signup form check one exact name before an account exists,
+      // so it's open to anyone. It reveals only a random uid, never an email.
+      // `list` is not allowed, so nobody can download the list of all usernames.
+      allow get: if true;
+
+      // Protects against username theft and squatting:
+      // - you must be signed in and can only claim a name for yourself
+      // - the ID must be the lowercase form of a valid username, so "Alice"
+      //   and "alice" can't both be taken
+      // - the same batch must create your users/{uid} profile with this name,
+      //   which also means each person can claim only one username
+      // Because this is `create` only, a name that's already taken can never
+      // be overwritten: writing to an existing document counts as an
+      // `update`, which is denied. That is what wins a race between two
+      // people signing up with the same name at the same moment.
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && isValidUsername(name)
+        && name == name.lower()
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username.lower() == name;
+
+      // No update or delete: once claimed, a name stays with its owner.
+    }
+  }
+}
