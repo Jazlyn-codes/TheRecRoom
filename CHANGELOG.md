@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - After signing up, you get an email to verify your address, and a page telling you to check your inbox.
+- You need to verify your email before using the app. The verify page lets you re-check, resend the email, or log out.
+- A home page that greets you by username, with a Log out button.
 - An eye button in password fields lets you see what you typed. On signup, it reveals both password fields so you can compare them.
 
 ### Changed
@@ -20,5 +22,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The signup button can't be pressed twice while your account is being created.
 
 ### Security
+- Only signed-in, verified users can open the app's private pages.
 - Other people can no longer see your email address or profile.
 - Two people can no longer end up with the same username, even if they sign up at the same moment.

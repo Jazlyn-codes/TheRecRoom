@@ -47,3 +47,23 @@ Each entry: the decision, why, and what we didn't choose.
 **Why:** Fewer typos, especially on phones; hidden by default in case someone is looking over the user's shoulder. On Signup one toggle reveals both fields so they can be compared.
 **Not chosen:** A single "Show password" checkbox (works, but looks dated); no toggle.
 
+## 2026-12-16 — Any email can sign up, for now
+**Why:** Simpler while building and testing. A school-only restriction can be added later and enforced in the rules.
+**Not chosen:** Limiting signup to the school's email domain.
+
+## 2026-12-16 — Google users choose their own username on first sign-in
+**Why:** Same checks and race protection as Signup, and the name is one the person actually wants. They can't use the app until they pick one.
+**Not chosen:** Auto-generating a username from their Google name (changing it later safely would need extra work).
+
+## 2026-12-16 — Build the signed-in-user foundation before Google sign-in
+**Why:** Google sign-in needs to know who's signed in and whether they have a profile yet. Two smaller features are easier to learn from and test.
+**Not chosen:** Building both in one feature.
+
+## 2026-12-16 — Require a verified email before using the app
+**Why:** Proves the person owns the email, so nobody can sign up with someone else's address (or a fake one) and use the app as them. Matters more once students post and message each other. Doing it now means no unverified accounts pile up that we'd have to deal with later.
+**How:** Guards check, in order: signed out → /Login, email/password user not verified → /verify-email, no profile → /choose-username, else show the page. Google accounts count as verified (Google already confirmed the email). Guards only decide what's shown; future collections must also check `request.auth.token.email_verified` in firestore.rules. The profile and username are still saved at signup, before verifying, so the name is reserved straight away.
+**Not chosen:** Letting unverified users in for now (less friction while testing, but weaker and harder to switch on later).
+
+## 2026-12-16 — Test locally with the Firebase emulators under a demo project
+**Why:** `npm run emulators` + `npm run dev:emulators` gives fake Auth and Firestore with verification links shown in the terminal, so testing never creates real accounts or sends real emails. The "demo-" project ID can't reach real Firebase, even by mistake.
+**Not chosen:** Testing only against the real project with Gmail plus-addresses (still fine for a final check).
