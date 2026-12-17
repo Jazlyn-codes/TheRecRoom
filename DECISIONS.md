@@ -42,3 +42,8 @@ Each entry: the decision, why, and what we didn't choose.
 ## 2026-12-16 — Log real Firebase errors to the console in development only
 **Why:** Friendly messages hid the real cause of a signup failure (rules not published). Logging under `import.meta.env.DEV` shows the cause while building, and Vite leaves it out of the published app.
 **Not chosen:** No logging (slower debugging); logging in production too (shows internal details to anyone).
+
+## 2026-12-16 — Show-password eye button, starting hidden
+**Why:** Fewer typos, especially on phones; hidden by default in case someone is looking over the user's shoulder. On Signup one toggle reveals both fields so they can be compared.
+**Not chosen:** A single "Show password" checkbox (works, but looks dated); no toggle.
+

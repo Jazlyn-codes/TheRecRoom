@@ -139,3 +139,39 @@
 .signup-button:hover {
   background: #f0f4ff;
 }
+/* Password field with a show/hide eye button sitting inside it */
+.password-group {
+  position: relative;
+}
+
+/* Leave room on the right so typed text never runs under the eye button */
+.password-group input {
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 44px;
+  width: 44px; /* 44px is the minimum comfortable tap size on phones */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: #8e8e8e;
+  cursor: pointer;
+}
+
+.password-toggle:hover,
+.password-toggle[aria-pressed='true'] {
+  color: #163bc1;
+}
+
+/* Keyboard users need to see where focus is */
+.password-toggle:focus-visible {
+  outline: 2px solid #163bc1;
+  outline-offset: -4px;
+  border-radius: 6px;
+}

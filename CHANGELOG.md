@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - After signing up, you get an email to verify your address, and a page telling you to check your inbox.
+- An eye button in password fields lets you see what you typed. On signup, it reveals both password fields so you can compare them.
 
 ### Changed
 - Log in with your email and password. Usernames are now display names only and can't be used to log in.

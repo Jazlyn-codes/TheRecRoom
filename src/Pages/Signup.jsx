@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { auth, db } from '../firebase'
 import { friendlyError } from '../firebaseErrors'
+import { PasswordInput } from '../components/PasswordInput'
 import { createUserWithEmailAndPassword, sendEmailVerification } from 'firebase/auth'
 import { doc, getDoc, writeBatch, serverTimestamp } from 'firebase/firestore'
 
@@ -18,6 +19,7 @@ export const Signup = () => {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [confirmPass, setConfirmPass] = useState('')
+    const [showPasswords, setShowPasswords] = useState(false)
     const [email, setEmail] = useState('')
     const [error, setError] = useState('')
     // Stops a double-click from starting two signups at once.
@@ -157,17 +159,17 @@ export const Signup = () => {
                 value={username} onChange={(event) => setUsername(event.target.value)} required/>
             </div>
 
-            <div className='input-group'>
-                <label htmlFor='password' className='visually-hidden'>Password</label>
-                <input id='password' type='password' autoComplete='new-password' placeholder='Password' value={password}
-                onChange={(event) => setPassword(event.target.value)} required/>
-            </div>
+            {/* Both fields share showPasswords, so one tap reveals both and
+                the user can compare them side by side. */}
+            <PasswordInput id='password' label='Password' placeholder='Password'
+                autoComplete='new-password' value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                shown={showPasswords} onToggleShown={() => setShowPasswords(!showPasswords)} />
 
-             <div className='input-group'>
-                <label htmlFor='confirm-password' className='visually-hidden'>Confirm Password</label>
-                <input id='confirm-password' type='password' autoComplete='new-password' placeholder='Confirm Password'
-                value={confirmPass} onChange={(event) => setConfirmPass(event.target.value)} required/>
-            </div>
+            <PasswordInput id='confirm-password' label='Confirm Password' placeholder='Confirm Password'
+                autoComplete='new-password' value={confirmPass}
+                onChange={(event) => setConfirmPass(event.target.value)}
+                shown={showPasswords} onToggleShown={() => setShowPasswords(!showPasswords)} />
 
                 {error && <p className='error-message'>{error}</p>}
 

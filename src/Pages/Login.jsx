@@ -11,12 +11,14 @@ import { useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from '../firebase'
 import { friendlyError } from '../firebaseErrors'
+import { PasswordInput } from '../components/PasswordInput'
 
 
 export const Login = () => {
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
     const [error, setError] = useState('');
 
@@ -49,11 +51,10 @@ export const Login = () => {
                 value={email} onChange={(event) => setEmail(event.target.value)} required/>
             </div>
 
-            <div className='input-group'>
-                <label htmlFor='password' className='visually-hidden'>Password</label>
-                <input id='password' type='password' autoComplete='current-password' placeholder='Password' value={password}
-                onChange={(event) => setPassword(event.target.value)} required/>
-            </div>
+            <PasswordInput id='password' label='Password' placeholder='Password'
+                autoComplete='current-password' value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                shown={showPassword} onToggleShown={() => setShowPassword(!showPassword)} />
                 {/* ensure that remember me actually works */}
                 <div className='remember-me'>
                     <input id='remember-me-checkbox' type='checkbox'/>
