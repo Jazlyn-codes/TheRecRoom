@@ -75,3 +75,7 @@ Each entry: the decision, why, and what we didn't choose.
 ## 2026-12-16 — "Remember me" starts checked; unticked means session-only sign-in
 **Why:** Most students sign in on their own phone, where logging in every time is annoying. Unticked uses Firebase session persistence, so on a shared computer closing the tab signs you out; a hint under the box reminds people. Signup always remembers (people sign up on their own device).
 **Not chosen:** Unchecked by default (safer in labs, but phone users would keep getting logged out); remembering the last choice per device (extra complexity for little gain).
+
+## 2026-12-26 — Three test layers; browser tests wait until the Games screens exist
+**Why:** `npm test` (unit: plain functions, no Firebase), `npm run test:rules` (security rules on the emulator), `npm run test:integration` (real Firebase SDK against the Auth + Firestore emulators, doing what our pages do). Playwright browser tests come after the Games screens are built, so they're written once against pages that won't change much.
+**Not chosen:** Calling the Firebase-calling tests "e2e" (they don't click through pages); adding Playwright now (the screens are still changing).
