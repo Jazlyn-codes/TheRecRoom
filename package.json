@@ -8,10 +8,10 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-therecroom \"vitest run tests/firestore.rules.test.js\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-therecroom \"vitest run --no-file-parallelism rules.test\"",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-therecroom",
     "dev:emulators": "vite --mode emulator",
-    "test": "vitest run --exclude tests/firestore.rules.test.js --exclude tests/integration.test.js",
+    "test": "vitest run --exclude 'tests/*.rules.test.js' --exclude tests/integration.test.js",
     "test:integration": "firebase emulators:exec --only auth,firestore --project demo-therecroom \"vitest run tests/integration.test.js\""
   },
   "dependencies": {

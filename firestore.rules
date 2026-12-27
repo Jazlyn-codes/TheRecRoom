@@ -80,5 +80,173 @@ service cloud.firestore {
 
       // No update or delete: once claimed, a name stays with its owner.
     }
+
+    // ── games/{gameId}: games students post in the rec room ───────────────
+    // Fields: activity, customName (only for "other"), startsAt, maxPlayers,
+    // note (optional), hostUid, hostUsername, createdAt, playerCount, status.
+
+    // Protects all game data from people who haven't finished signing up:
+    // you need a verified email (read from your sign-in token, which the
+    // browser can't fake) AND a profile.
+    function isVerifiedStudent() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // The username saved in a student's own profile. Used so nobody can
+    // post or join under a name that isn't theirs.
+    function usernameOf(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.username;
+    }
+
+    // Must match ACTIVITIES in src/games/gameModel.js (a test checks this).
+    function isValidActivity(a) {
+      return a in ['pool', 'ping_pong', 'foosball', 'air_hockey', 'cards',
+                   'video_games', 'board_games', 'other'];
+    }
+
+    // Validates the fields a host chooses, on create and on every edit, so a
+    // game can never be saved with bad data even if someone skips the form.
+    // Each check confirms the TYPE first (is string / is int / is timestamp),
+    // because comparing a value of the wrong type would otherwise error.
+    function isValidGameDetails(g) {
+      return isValidActivity(g.activity)
+        // "other" needs a custom name: 1–30 characters, not just spaces.
+        // Presets must not have one, so stray data can't sneak in.
+        && ((g.activity == 'other'
+              && 'customName' in g
+              && g.customName is string
+              && g.customName.size() <= 30
+              && g.customName.trim().size() > 0)
+            || (g.activity != 'other' && !('customName' in g)))
+        // In the future, but no more than 14 days out.
+        && g.startsAt is timestamp
+        && g.startsAt > request.time
+        && g.startsAt <= request.time + duration.value(14, 'd')
+        // A whole number from 2 to 16 ("is int" rejects 2.5 and "4").
+        && g.maxPlayers is int
+        && g.maxPlayers >= 2
+        && g.maxPlayers <= 16
+        // Optional, but if present a string of at most 140 characters.
+        && (!('note' in g) || (g.note is string && g.note.size() <= 140));
+    }
+
+    function playerPath(gameId, uid) {
+      return /databases/$(database)/documents/games/$(gameId)/players/$(uid);
+    }
+
+    match /games/{gameId} {
+      // Only verified students can see games (and list them).
+      allow read: if isVerifiedStudent();
+
+      // Protects against fake or broken games:
+      // - you can only host as yourself, under your real username
+      // - every field is checked (isValidGameDetails) and no extra fields
+      // - it starts open, with the host as its first and only player, and
+      //   the host's player record must be saved in the same batch
+      allow create: if isVerifiedStudent()
+        && request.resource.data.keys().hasOnly(['activity', 'customName', 'startsAt', 'maxPlayers',
+             'note', 'hostUid', 'hostUsername', 'createdAt', 'playerCount', 'status'])
+        && request.resource.data.keys().hasAll(['activity', 'startsAt', 'maxPlayers',
+             'hostUid', 'hostUsername', 'createdAt', 'playerCount', 'status'])
+        && isValidGameDetails(request.resource.data)
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.hostUsername == usernameOf(request.auth.uid)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'open'
+        && request.resource.data.playerCount == 1
+        && existsAfter(playerPath(gameId, request.auth.uid));
+
+      // Three kinds of update are allowed, and nothing else:
+
+      // 1. Host edits details. Only the host, only while open, only the
+      //    fields a host chooses (never hostUid, hostUsername, createdAt,
+      //    playerCount), all re-validated, and maxPlayers can't drop below
+      //    the number of people who already joined.
+      allow update: if isVerifiedStudent()
+        && request.auth.uid == resource.data.hostUid
+        && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['activity', 'customName', 'startsAt', 'maxPlayers', 'note'])
+        && isValidGameDetails(request.resource.data)
+        && request.resource.data.maxPlayers >= resource.data.playerCount;
+
+      // 2. Host cancels. Only the host, and only open → cancelled (no
+      //    un-cancelling). Nothing else may change at the same time.
+      allow update: if isVerifiedStudent()
+        && request.auth.uid == resource.data.hostUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && resource.data.status == 'open'
+        && request.resource.data.status == 'cancelled';
+
+      // 3. Someone joins or leaves: playerCount moves by exactly 1, in the
+      //    same batch as their own player record being added or removed.
+      //    This is what enforces maxPlayers, since rules can't count the
+      //    documents in a subcollection. Two people racing for the last spot:
+      //    the second batch sees the count already at the max and is refused.
+      allow update: if isVerifiedStudent()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['playerCount'])
+        && (
+          // Join: open, not started yet, there's room, you weren't already in.
+          (request.resource.data.playerCount == resource.data.playerCount + 1
+            && request.resource.data.playerCount <= resource.data.maxPlayers
+            && resource.data.status == 'open'
+            && resource.data.startsAt > request.time
+            && !exists(playerPath(gameId, request.auth.uid))
+            && existsAfter(playerPath(gameId, request.auth.uid)))
+          ||
+          // Leave: you were in, now you're not, and you're not the host
+          // (a host cancels instead of leaving).
+          (request.resource.data.playerCount == resource.data.playerCount - 1
+            && request.auth.uid != resource.data.hostUid
+            && exists(playerPath(gameId, request.auth.uid))
+            && !existsAfter(playerPath(gameId, request.auth.uid)))
+        );
+
+      // No deletes, even by the host: games are cancelled, so people who
+      // joined can see what happened, and the players subcollection is never
+      // left behind without its game.
+
+      // ── games/{gameId}/players/{uid}: one record per student who joined ──
+      match /players/{uid} {
+        function gameBefore() {
+          return get(/databases/$(database)/documents/games/$(gameId)).data;
+        }
+        function gameAfter() {
+          return getAfter(/databases/$(database)/documents/games/$(gameId)).data;
+        }
+
+        allow read: if isVerifiedStudent();
+
+        // Protects against joining as someone else: the document ID must be
+        // YOUR uid, with your real username and the server's time. Allowed in
+        // exactly two situations, each tied to a matching change on the game:
+        allow create: if isVerifiedStudent()
+          && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['username', 'joinedAt'])
+          && request.resource.data.keys().hasAll(['username', 'joinedAt'])
+          && request.resource.data.username == usernameOf(uid)
+          && request.resource.data.joinedAt == request.time
+          && (
+            // The host, while creating the game in the same batch.
+            (!exists(/databases/$(database)/documents/games/$(gameId))
+              && gameAfter().hostUid == uid)
+            ||
+            // Anyone else joining an open game that hasn't started, with
+            // playerCount going up by 1 in the same batch.
+            (gameBefore().status == 'open'
+              && gameBefore().startsAt > request.time
+              && gameAfter().playerCount == gameBefore().playerCount + 1)
+          );
+
+        // Leave: only your own record, never the host's, and playerCount must
+        // go down by 1 in the same batch. Records can't be edited.
+        allow delete: if isVerifiedStudent()
+          && uid == request.auth.uid
+          && uid != gameBefore().hostUid
+          && gameAfter().playerCount == gameBefore().playerCount - 1;
+      }
+    }
   }
 }

@@ -79,3 +79,23 @@ Each entry: the decision, why, and what we didn't choose.
 ## 2026-12-26 — Three test layers; browser tests wait until the Games screens exist
 **Why:** `npm test` (unit: plain functions, no Firebase), `npm run test:rules` (security rules on the emulator), `npm run test:integration` (real Firebase SDK against the Auth + Firestore emulators, doing what our pages do). Playwright browser tests come after the Games screens are built, so they're written once against pages that won't change much.
 **Not chosen:** Calling the Firebase-calling tests "e2e" (they don't click through pages); adding Playwright now (the screens are still changing).
+
+## 2026-12-26 — Games data model: games/{gameId} with a players subcollection
+**Why:** Each game is its own document so it can be listed and queried. Players are a subcollection (one doc per student, ID = their uid) so each student writes only their own record, rules can check "you can only add yourself", and joining never rewrites a shared list. Activities are stored as fixed IDs (`ping_pong`), with labels kept in `src/games/gameModel.js`.
+**Not chosen:** A `players` array on the game (anyone joining would rewrite the whole game doc, rules can't easily check who was added, and concurrent joins clash); top-level `players` collection (no benefit yet).
+
+## 2026-12-26 — Store hostUsername (and each player's username) as a copy, verified by the rules
+**Why:** The games list can show "hosted by Skater_1" without reading every host's profile, and users/{uid} stays private. The rules check the copy matches the real profile. Usernames can't change yet; if that's added, copies will need updating.
+**Not chosen:** Looking up each username from users/{uid} when showing a game (more reads, and it would require profiles to be readable by others).
+
+## 2026-12-26 — maxPlayers enforced with a playerCount field
+**Why:** Rules can't count documents in a subcollection. Joining/leaving changes playerCount by exactly 1 in the same batch as the player record, and the rules check it stays within maxPlayers. Races for the last spot are safe: the second batch sees the full count and is refused.
+**Not chosen:** Checking only in the screens (anyone could over-fill a game); a Cloud Function (paid plan, more setup).
+
+## 2026-12-26 — Host is player #1; games are cancelled, never deleted; up to 14 days ahead
+**Why:** A 4-player game hosted by someone who's playing has 3 spots, which matches how students think about it. The host can't leave, only cancel. Cancelling sets status to 'cancelled' so people who joined see what happened, and the players subcollection is never orphaned. 14 days covers this week and next without clutter.
+**Not chosen:** Host as organizer only; deleting games (players' records would be left behind, and games would just vanish); 7 or 30 days, or no limit.
+
+## 2026-12-26 — Game rules require a verified email AND a profile
+**Why:** The email_verified flag comes from the sign-in token, which can't be faked from the browser, and requiring a profile keeps out accounts that never finished signup.
+**Not chosen:** Signed in only (unverified or half-made accounts could read and post).
