@@ -99,3 +99,31 @@ Each entry: the decision, why, and what we didn't choose.
 ## 2026-12-26 — Game rules require a verified email AND a profile
 **Why:** The email_verified flag comes from the sign-in token, which can't be faked from the browser, and requiring a profile keeps out accounts that never finished signup.
 **Not chosen:** Signed in only (unverified or half-made accounts could read and post).
+
+## 2026-12-27 — Cancelled games stay listed until their start time; hosts can remove one only if nobody else joined
+**Why:** People who joined need to see that the game is off. Removing sets status to 'removed' instead of deleting, so player records aren't orphaned. The rules enforce both the order (cancel first) and "host is the only player". Can be loosened once players get cancellation notices.
+**Not chosen:** Hiding cancelled games straight away (players might still show up); letting hosts remove any cancelled game; really deleting the document.
+
+## 2026-12-27 — Games stay listed for one hour after they start, marked "Started · come watch"
+**Why:** Newcomers can find a game to watch and meet people before joining one. Joining still closes at the start time.
+**Not chosen:** Dropping games from the list at their start time.
+
+## 2026-12-27 — Live listeners for the games list and details; a one-time read for the edit form
+**Why:** Other people change spots and players while you're looking, so those screens must stay current. The edit form needs starting values once, and live updates could overwrite what the host is typing.
+**Not chosen:** One-time reads with a refresh button (spots go stale); listeners everywhere.
+
+## 2026-12-27 — Game changes use transactions, not batches
+**Why:** A transaction reads the latest game first, so we can say why something failed ("someone took the last spot"). It also fails when offline; a batch would wait and could join someone to a game much later.
+**Not chosen:** Batches with increment() (simpler and work offline, but give vague errors and delayed joins).
+
+## 2026-12-27 — Next: "Watch" button, then in-app notices
+**Why:** Smaller steps are easier to test and learn from. In-app notices (e.g. "Pool was cancelled") need no server.
+**Not chosen:** Building Watch with these screens; phone push notifications first (need Cloud Functions on the paid plan). Per-game chat is a later idea that also needs reporting and moderation.
+
+## 2026-12-31 — Bright orange theme with near-black text, set in one place
+**Why:** Bright orange (#ff7a1a) stands out, but white text on it is hard to read (2.6:1; the standard is 4.5:1), so text on it is near-black and orange text on white uses a darker shade. All colours are CSS variables in `src/index.css`.
+**Not chosen:** Burnt orange with white text (calmer, and closer to the red used for Cancel).
+
+## 2026-12-31 — Subtle movement only, off when the device asks for reduced motion
+**Why:** Small reactions make taps feel responsive without slowing down people who open the app many times a day. No animation library needed.
+**Not chosen:** Confetti and bouncing icons (tiring over time, and harder to keep smooth on older phones).

@@ -36,6 +36,9 @@ export const db = getFirestore(app);  //object for firebase database
 
 if (useEmulators) {
   // Ports match firebase.json.
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099')
+  // Firebase's own "emulator mode" banner is pinned to the bottom of the page,
+  // on top of our tab bar, so it's off and the tab title says it instead.
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  document.title = `[Emulator] ${document.title}`
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
 }

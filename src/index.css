@@ -1,4 +1,18 @@
 :root {
+  /* The app's theme. Change colours here and every page follows.
+     White text is too faint on the bright orange (2.6:1, and the readability
+     standard asks for 4.5:1), so text ON it is near-black, and orange text on
+     white uses the darker --brand-text. */
+  --brand: #ff7a1a;
+  --brand-hover: #f26a08;
+  --on-brand: #1f1300;
+  --brand-text: #b23f05;
+  --brand-soft: #fff1e6;
+  --danger: #b3261e; /* always shown with words, as it's close to orange */
+
+  /* Checkboxes and other built-in controls, which are blue by default. */
+  accent-color: var(--brand-text);
+
   --text: #6b6375;
   --text-h: #08060d;
   --bg: #fff;
@@ -109,4 +123,15 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+/* For people who ask their device for less movement (it can cause dizziness
+   or nausea). !important so no animation anywhere can override it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

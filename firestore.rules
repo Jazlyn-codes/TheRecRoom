@@ -83,7 +83,8 @@ service cloud.firestore {
 
     // ── games/{gameId}: games students post in the rec room ───────────────
     // Fields: activity, customName (only for "other"), startsAt, maxPlayers,
-    // note (optional), hostUid, hostUsername, createdAt, playerCount, status.
+    // note (optional), hostUid, hostUsername, createdAt, playerCount, status
+    // ('open', 'cancelled', or 'removed').
 
     // Protects all game data from people who haven't finished signing up:
     // you need a verified email (read from your sign-in token, which the
@@ -158,7 +159,7 @@ service cloud.firestore {
         && request.resource.data.playerCount == 1
         && existsAfter(playerPath(gameId, request.auth.uid));
 
-      // Three kinds of update are allowed, and nothing else:
+      // Four kinds of update are allowed, and nothing else:
 
       // 1. Host edits details. Only the host, only while open, only the
       //    fields a host chooses (never hostUid, hostUsername, createdAt,
@@ -180,7 +181,19 @@ service cloud.firestore {
         && resource.data.status == 'open'
         && request.resource.data.status == 'cancelled';
 
-      // 3. Someone joins or leaves: playerCount moves by exactly 1, in the
+      // 3. Host removes a cancelled game from the list. Protects players from
+      //    a game vanishing without explanation: only allowed when the host is
+      //    the only player. Going through 'cancelled' first also means nobody
+      //    can join in between, because joining needs an open game. The
+      //    document is kept (not deleted) so player records aren't orphaned.
+      allow update: if isVerifiedStudent()
+        && request.auth.uid == resource.data.hostUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && resource.data.status == 'cancelled'
+        && request.resource.data.status == 'removed'
+        && resource.data.playerCount == 1;
+
+      // 4. Someone joins or leaves: playerCount moves by exactly 1, in the
       //    same batch as their own player record being added or removed.
       //    This is what enforces maxPlayers, since rules can't count the
       //    documents in a subcollection. Two people racing for the last spot:

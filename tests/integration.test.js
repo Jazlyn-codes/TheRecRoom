@@ -29,7 +29,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore'
 
-import { isVerified } from '../src/auth/nextStep'
+import { hasVerifiedToken, isVerified } from '../src/auth/nextStep'
 
 const PROJECT = 'demo-therecroom'
 const AUTH_URL = 'http://127.0.0.1:9099'
@@ -97,6 +97,24 @@ describe('signup and email verification', { timeout: 20000 }, () => {
 
     const profile = await getDoc(doc(db, 'users', user.uid))
     expect(profile.data().username).toBe('Skater_1')
+  })
+
+  test('after verifying, an old sign-in token is replaced so the games rules accept it', async () => {
+    const { user } = await createUserWithEmailAndPassword(auth, 'test+1@example.com', 'Password123')
+    await saveProfile(user.uid, 'Skater_1')
+    await sendEmailVerification(user)
+    const [verifyEmail] = await sentEmails('VERIFY_EMAIL')
+    await fetch(verifyEmail.oobLink)
+
+    // What happens when the page is refreshed: the user is up to date, but the
+    // token is still the one from before they verified.
+    await user.reload()
+    expect(isVerified(user)).toBe(true)
+    expect((await user.getIdTokenResult()).claims.email_verified).toBe(false)
+
+    expect(await hasVerifiedToken(user)).toBe(true)
+    const game = await getDoc(doc(db, 'games', 'none')) // refused with the old token
+    expect(game.exists()).toBe(false)
   })
 
   test('a second person cannot take the same username, and their half-made account can be removed', async () => {

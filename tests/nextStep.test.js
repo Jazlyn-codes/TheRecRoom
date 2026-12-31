@@ -39,4 +39,8 @@ describe('nextStep', () => {
   test('verified with a profile → can see the page', () => {
     expect(nextStep({ user: passwordUser(true), verified: true, profile })).toBe(null)
   })
+
+  test('waits while the sign-in token is being checked, instead of flashing the verify page', () => {
+    expect(nextStep({ user: {}, verified: undefined, profile: { username: 'Skater_1' } })).toBe('loading')
+  })
 })

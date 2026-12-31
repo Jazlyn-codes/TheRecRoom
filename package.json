@@ -11,8 +11,8 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-therecroom \"vitest run --no-file-parallelism rules.test\"",
     "emulators": "firebase emulators:start --only auth,firestore --project demo-therecroom",
     "dev:emulators": "vite --mode emulator",
-    "test": "vitest run --exclude 'tests/*.rules.test.js' --exclude tests/integration.test.js",
-    "test:integration": "firebase emulators:exec --only auth,firestore --project demo-therecroom \"vitest run tests/integration.test.js\""
+    "test": "vitest run --exclude 'tests/*.rules.test.js' --exclude 'tests/*integration.test.js'",
+    "test:integration": "firebase emulators:exec --only auth,firestore --project demo-therecroom \"vitest run --no-file-parallelism integration.test\""
   },
   "dependencies": {
     "firebase": "^12.17.1",

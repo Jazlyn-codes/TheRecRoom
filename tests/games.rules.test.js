@@ -351,6 +351,30 @@ describe('editing and cancelling games', () => {
     await assertSucceeds(updateDoc(doc(asStudent('host'), 'games', 'g1'), { status: 'cancelled' }))
   })
 
+  test('the host can remove a cancelled game when nobody else joined', async () => {
+    await seedGame({ status: 'cancelled' })
+    await assertSucceeds(updateDoc(doc(asStudent('host'), 'games', 'g1'), { status: 'removed' }))
+  })
+
+  test('a cancelled game with other players cannot be removed, so they see it was cancelled', async () => {
+    await seedGame({ status: 'cancelled' }, { host: 'Host_1', bob: 'Bob_2' })
+    await assertFails(updateDoc(doc(asStudent('host'), 'games', 'g1'), { status: 'removed' }))
+  })
+
+  test('a non-host cannot remove a game, and an open game must be cancelled first', async () => {
+    await seedGame({ status: 'cancelled' })
+    await assertFails(updateDoc(doc(asStudent('bob'), 'games', 'g1'), { status: 'removed' }))
+    await seedGame({ status: 'open' })
+    await assertFails(updateDoc(doc(asStudent('host'), 'games', 'g1'), { status: 'removed' }))
+  })
+
+  test('a removed game cannot be brought back or changed at the same time as removing', async () => {
+    await seedGame({ status: 'removed' })
+    await assertFails(updateDoc(doc(asStudent('host'), 'games', 'g1'), { status: 'open' }))
+    await seedGame({ status: 'cancelled' })
+    await assertFails(updateDoc(doc(asStudent('host'), 'games', 'g1'), { status: 'removed', note: 'bye' }))
+  })
+
   test('a cancelled game cannot be edited or un-cancelled', async () => {
     await seedGame({ status: 'cancelled' })
     const db = asStudent('host')

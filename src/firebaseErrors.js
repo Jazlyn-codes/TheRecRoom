@@ -20,6 +20,13 @@ const messages = {
   'auth/operation-not-allowed': "Sign up isn't available right now. Please try again later.",
   // Firestore's security rules refused the request.
   'permission-denied': "You don't have permission to do that.",
+  // Not from Firebase: gamesApi.js throws these when a game changed between
+  // the person opening the screen and tapping a button.
+  'game/not-found': "This game doesn't exist any more.",
+  'game/full': 'Someone just took the last spot. This game is full.',
+  'game/not-open': 'This game was cancelled.',
+  'game/started': 'This game has already started.',
+  'game/too-many-joined': 'More people have joined than that. Please choose a higher number of players.',
 }
 
 export function friendlyError(error) {

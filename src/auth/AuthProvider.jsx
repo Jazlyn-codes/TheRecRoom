@@ -6,7 +6,7 @@ import { doc, onSnapshot } from 'firebase/firestore'
 
 import { auth, db } from '../firebase'
 import { AuthContext } from './AuthContext'
-import { isVerified } from './nextStep'
+import { hasVerifiedToken, isVerified } from './nextStep'
 
 export const AuthProvider = ({ children }) => {
     // undefined = "haven't heard from Firebase yet", null = signed out.
@@ -29,7 +29,21 @@ export const AuthProvider = ({ children }) => {
             stopProfileListener()
 
             setUser(firebaseUser)
-            setVerified(firebaseUser ? isVerified(firebaseUser) : false)
+            if (firebaseUser && isVerified(firebaseUser)) {
+                // Don't open the private pages until the token agrees, or
+                // their first read is refused by the rules.
+                setVerified(undefined)
+                hasVerifiedToken(firebaseUser)
+                    // Offline we can't check. Let them in: the pages show
+                    // their own connection errors, and the rules still decide.
+                    .catch(() => true)
+                    .then((result) => {
+                        // Ignore a late answer about someone who has since logged out.
+                        if (auth.currentUser === firebaseUser) setVerified(result)
+                    })
+            } else {
+                setVerified(false)
+            }
 
             if (!firebaseUser) {
                 setProfile(null)

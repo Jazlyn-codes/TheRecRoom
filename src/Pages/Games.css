@@ -1,0 +1,267 @@
+/* Styles for the games list, game details and the game form. */
+.game-list,
+.player-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 1px solid #dcdcdc;
+  border-left: 5px solid var(--brand);
+  border-radius: 12px;
+  color: #262626;
+  text-decoration: none;
+  transition: transform 0.1s, background 0.15s;
+}
+
+.game-card:active {
+  transform: scale(0.98);
+}
+
+/* Runs when a card first appears, so a game posted while you're looking
+   slides in instead of popping up. */
+.game-list li {
+  animation: slide-in 0.25s ease-out;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.game-card:hover {
+  background: var(--brand-soft);
+}
+
+.game-card-top {
+  display: flex;
+  flex-wrap: wrap; /* a long custom name pushes the status to its own line */
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 17px;
+}
+
+.game-host {
+  color: #555;
+  font-size: 14px;
+}
+
+/* The words carry the meaning; colour only helps, for people who can't tell
+   the colours apart. */
+.game-status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.game-status[data-state='started'] {
+  background: #e2f5e7;
+  color: #17602c;
+}
+
+.game-status[data-state='full'],
+.game-status[data-state='over'] {
+  background: #eee;
+  color: #444;
+}
+
+.game-status[data-state='cancelled'],
+.game-status[data-state='removed'] {
+  background: #fdeceb;
+  color: #96201a;
+}
+
+/* One dot per spot, filled as people join. */
+.spot-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 4px 0;
+}
+
+.spot-dots span {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--brand-text);
+  border-radius: 50%;
+  transition: background 0.3s;
+}
+
+.spot-dots .taken {
+  background: var(--brand);
+}
+
+.joined-message {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #e2f5e7;
+  color: #17602c;
+  font-weight: 600;
+  text-align: center;
+  animation: pop-in 0.25s ease-out;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* ── Details ── */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--brand-text);
+}
+
+.game-facts {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.game-note {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f5f5f5;
+}
+
+.player-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.game-hint {
+  color: #555;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+/* ── Form ── */
+.game-form {
+  display: grid;
+  gap: 16px;
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #8a8a8a;
+  border-radius: 8px;
+  background: #fff;
+  color: #262626;
+  font: inherit;
+  font-size: 16px; /* iPhones zoom the page in on anything smaller */
+}
+
+.field textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.field :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 1px;
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+/* ── Activity tiles ── */
+.activity-picker {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.activity-picker legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.activity-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.activity-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 84px;
+  box-sizing: border-box;
+  padding: 10px 2px;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.15s;
+}
+
+.activity-tile .activity-icon {
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.activity-tile:active {
+  transform: scale(0.95);
+}
+
+/* The real radio button is still there, just see-through and covering the
+   tile, so keyboards and screen readers keep working. */
+.activity-tile input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.activity-tile:has(:checked) {
+  border-color: var(--brand-text);
+  background: var(--brand-soft);
+  font-weight: 600;
+}
+
+.activity-tile:has(:focus-visible) {
+  outline: 3px solid var(--brand-text);
+  outline-offset: 2px;
+}

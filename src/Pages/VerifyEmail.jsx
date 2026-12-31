@@ -3,7 +3,7 @@
 // get the email sent again, or log out (e.g. if they typed the wrong email).
 import './AuthForm.css'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { sendEmailVerification, signOut } from 'firebase/auth'
 
 import { auth } from '../firebase'
@@ -17,20 +17,40 @@ const RESEND_WAIT_MS = 60 * 1000
 export const VerifyEmail = () => {
     const { user, refreshUser } = useAuth()
     const [message, setMessage] = useState('')
+    const [error, setError] = useState('')
     const [checking, setChecking] = useState(false)
     const [resendWaiting, setResendWaiting] = useState(false)
+
+    // The link opens in another tab or app, so check again whenever they come
+    // back to this page. If it worked, the route guard moves them on without
+    // needing the button.
+    useEffect(() => {
+        const checkQuietly = () => {
+            // Nobody asked for this check, so a failure isn't worth a message;
+            // the button still reports problems.
+            if (document.visibilityState === 'visible') refreshUser().catch(() => {})
+        }
+        // Switching tabs fires visibilitychange; switching windows fires focus.
+        document.addEventListener('visibilitychange', checkQuietly)
+        window.addEventListener('focus', checkQuietly)
+        return () => {
+            document.removeEventListener('visibilitychange', checkQuietly)
+            window.removeEventListener('focus', checkQuietly)
+        }
+    }, [refreshUser])
 
     const handleCheck = async () => {
         setChecking(true)
         setMessage('')
+        setError('')
         try {
             const verified = await refreshUser()
             // If it worked, the route guard notices and moves them on by itself.
             if (!verified) {
-                setMessage("We couldn't confirm it yet. Click the link in the email, then try again.")
+                setError("Your email isn't verified yet. Open the email we sent you, click the link, then come back here.")
             }
         } catch (err) {
-            setMessage(friendlyError(err))
+            setError(friendlyError(err))
         } finally {
             setChecking(false)
         }
@@ -38,13 +58,14 @@ export const VerifyEmail = () => {
 
     const handleResend = async () => {
         setMessage('')
+        setError('')
         setResendWaiting(true)
         setTimeout(() => setResendWaiting(false), RESEND_WAIT_MS)
         try {
             await sendEmailVerification(user)
             setMessage('Sent! Check your inbox (and your spam folder).')
         } catch (err) {
-            setMessage(friendlyError(err))
+            setError(friendlyError(err))
         }
     }
 
@@ -58,6 +79,7 @@ export const VerifyEmail = () => {
                 </p>
 
                 {message && <p className='auth-note' role='status'>{message}</p>}
+                {error && <p className='error-message' role='alert'>{error}</p>}
 
                 <button type='submit' onClick={handleCheck} disabled={checking}>
                     {checking ? 'Checking…' : "I've verified my email"}

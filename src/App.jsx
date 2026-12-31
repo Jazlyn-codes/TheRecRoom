@@ -10,11 +10,16 @@ import { AuthProvider } from './auth/AuthProvider'
 import { RequireAuth, RequireStep, RedirectIfSignedIn } from './auth/AuthGuards'
 
 import {Login} from './Pages/Login'
-import {Home} from './Pages/Home'
 import {Signup} from './Pages/Signup'
 import { ForgotPassword } from './Pages/ForgotPassword'
 import { VerifyEmail } from './Pages/VerifyEmail'
 import { ChooseUsername } from './Pages/ChooseUsername'
+import { AppLayout } from './components/AppLayout'
+import { Games } from './Pages/Games'
+import { NewGame } from './Pages/NewGame'
+import { GameDetails } from './Pages/GameDetails'
+import { EditGame } from './Pages/EditGame'
+import { Profile } from './Pages/Profile'
 
 function App() {
 
@@ -22,8 +27,16 @@ function App() {
    <AuthProvider>
    <BrowserRouter>
     <Routes>
-      {/* Private: only for signed-in, verified users with a profile */}
-      <Route path='/' element={<RequireAuth><Home /></RequireAuth>} />
+      {/* Private: only for signed-in, verified users with a profile. The guard
+          wraps the shared layout, so every page nested here is covered and a
+          new one can't be left unguarded by accident. */}
+      <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
+        <Route path='/' element={<Games />} />
+        <Route path='/games/new' element={<NewGame />} />
+        <Route path='/games/:gameId' element={<GameDetails />} />
+        <Route path='/games/:gameId/edit' element={<EditGame />} />
+        <Route path='/profile' element={<Profile />} />
+      </Route>
 
       {/* Only for people who aren't signed in yet */}
       <Route path='/Login' element={<RedirectIfSignedIn><Login /></RedirectIfSignedIn>} />

@@ -17,12 +17,26 @@ export function isVerified(user) {
   return user.emailVerified || user.providerData.some((p) => p.providerId === 'google.com')
 }
 
+// Checks the sign-in token, which is what firestore.rules reads. A token lasts
+// up to an hour and keeps the facts from when it was made, so after someone
+// clicks the verification link it can still say "not verified" while the
+// browser's user object already says verified. The rules would then refuse
+// everything, so in that case we ask Firebase for a new token.
+export async function hasVerifiedToken(user) {
+  const current = await user.getIdTokenResult()
+  if (current.claims.email_verified) return true
+  const fresh = await user.getIdTokenResult(true)
+  return fresh.claims.email_verified === true
+}
+
 // Takes the values from useAuth(). `verified` comes from there (not from
 // isVerified(user) again) because it's the value that updates after
 // refreshUser() re-checks the user with Firebase.
-// Returns 'loading' while a signed-in user's profile is still being fetched.
+// Returns 'loading' while a signed-in user's token is being checked
+// (verified is undefined) or their profile is still being fetched.
 export function nextStep({ user, verified, profile }) {
   if (!user) return '/Login'
+  if (verified === undefined) return 'loading'
   if (!verified) return '/verify-email'
   if (profile === undefined) return 'loading'
   if (!profile) return '/choose-username'
